@@ -26,10 +26,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Install dependencies
-        run: npm install
-      - name: Build
-        run: npm run build
+      - name: Install and Build
+        run: |
+          APP_DIR=$(dirname "$(find . -maxdepth 4 -name package.json -not -path '*/node_modules/*' | head -n 1)")
+          echo "Building in: $APP_DIR"
+          cd "$APP_DIR"
+          npm install
+          npm run build
+          if [ "$(pwd)" != "$GITHUB_WORKSPACE" ]; then
+            rm -rf "$GITHUB_WORKSPACE/dist"
+            cp -r dist "$GITHUB_WORKSPACE/dist"
+          fi
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
